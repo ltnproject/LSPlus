@@ -347,7 +347,6 @@ const auth=getAuth(fbApp);
 const db=getFirestore(fbApp);
 
 // ── CONFIG — change this to your HF Space URL ──────────
-const HF_TOKEN = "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";
 const API_URL="https://ltnproj-qwen-api.hf.space/chat";
 
 const PROMPTS={
@@ -425,7 +424,7 @@ async function sendMessage(){
   isLoading=true;document.getElementById("send-btn").disabled=true;
   try{
     const endpoint=currentMode==="search"?API_URL.replace("/chat","/chat_with_search"):API_URL;
-    const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${HF_TOKEN}`},body:JSON.stringify({message:text,system_prompt:PROMPTS[currentMode],max_tokens:currentMode==="explain"?250:180,temperature:0.7,history:chatHistory.slice(-6,-1)})});
+    const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,system_prompt:PROMPTS[currentMode],max_tokens:currentMode==="explain"?250:180,temperature:0.7,history:chatHistory.slice(-6,-1)})});
     if(!res.ok)throw new Error(res.status);
     const data=await res.json();
     const reply=data.response||"Sorry, couldn't get a response.";
@@ -468,7 +467,7 @@ window.quickTopic=topic=>{goTo("ai");setTimeout(()=>{document.getElementById("us
 async function generateQuizFromTopic(question,aiReply){
   try{
     const topic=`${question} ${aiReply}`.slice(0,200);
-    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${HF_TOKEN}`},body:JSON.stringify({message:`Generate a quiz question about: ${topic}`,system_prompt:PROMPTS.quiz,max_tokens:200,temperature:0.5})});
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Generate a quiz question about: ${topic}`,system_prompt:PROMPTS.quiz,max_tokens:200,temperature:0.5})});
     if(!res.ok)return;
     const data=await res.json();
     const quiz=JSON.parse(data.response.trim());
@@ -483,7 +482,7 @@ window.generateStandaloneQuiz=async()=>{
   const subj=subjects[Math.floor(Math.random()*subjects.length)];
   toast(`Generating ${subj} quiz...`);
   try{
-    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${HF_TOKEN}`},body:JSON.stringify({message:`Generate a medium difficulty quiz question about: ${subj}`,system_prompt:PROMPTS.quiz,max_tokens:200,temperature:0.8})});
+    const res=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:`Generate a medium difficulty quiz question about: ${subj}`,system_prompt:PROMPTS.quiz,max_tokens:200,temperature:0.8})});
     const data=await res.json();
     const quiz=JSON.parse(data.response.trim());
     quiz.id=Date.now();quiz.subject=subj;
